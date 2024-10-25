@@ -1,21 +1,35 @@
 import discord
+from discord import app_commands
 from discord.ext import commands
 import asyncio
 from integracion.Souls.main import scrap
-
 
 intents = discord.Intents.default()
 intents.message_content = True
 
 input_channels = {}
 
-bot = commands.Bot(command_prefix='/', intents=intents,
-                   help_command=None, case_insensitive=True)
+
+class BotClient(commands.Bot):
+    def __init__(self):
+        super().__init__(command_prefix='/', intents=intents,
+                         help_command=None, case_insensitive=True)
+        self.synced = False  # Para evitar sincronizaciones múltiples
+
+    async def setup_hook(self):
+        # Llama setup_hook para configurar comandos slash
+        if not self.synced:
+            await self.tree.sync()
+            self.synced = True
 
 
-async def channel_check(ctx):
-    if ctx.channel.name != "canalofertas":
-        await ctx.send("Este bot solo responde en el canal 'canalofertas'.")
+bot = BotClient()
+
+
+async def channel_check(interaction: discord.Interaction):
+
+    if interaction.channel.name != "canalofertas":
+        await interaction.response.send_message("Este bot solo responde en el canal 'canalofertas'.", ephemeral=True)
         return False
     return True
 
@@ -36,45 +50,47 @@ async def on_guild_join(guild):
             break
 
 
-@bot.command()
-@commands.check(channel_check)
-async def help(ctx):
+@bot.tree.command(name="help")
+@app_commands.check(channel_check)
+async def help_command(interaction: discord.Interaction):
+
     embed = discord.Embed(title="Comandos del Bot",
                           description="Aquí están los comandos disponibles:", color=discord.Color.green())
     embed.add_field(
-        name="/add_game", value="Añade un juego a la lista de seguimiento.", inline=False)
-    embed.add_field(name="/delete_game",
+        name="add_game", value="Añade un juego a la lista de seguimiento.", inline=False)
+    embed.add_field(name="delete_game",
                     value="Elimina un juego de la lista de seguimiento.", inline=False)
-    embed.add_field(name="/show_list",
-                    value="Muestra la lista de juegos en seguimiento.", inline=False)
     embed.add_field(
-        name="/graphic", value="Genera un gráfico con el precio histórico de un juego.", inline=False)
+        name="show_list", value="Muestra la lista de juegos en seguimiento.", inline=False)
     embed.add_field(
-        name="/notifi", value="Configura las notificaciones de juegos en oferta.", inline=False)
-
-    await ctx.send(embed=embed)
-
-
-@bot.command()
-@commands.check(channel_check)
-async def ping(ctx):
-    await ctx.send('Pong!')
+        name="graphic", value="Genera un gráfico con el precio histórico de un juego.", inline=False)
+    embed.add_field(
+        name="notifi", value="Configura las notificaciones de juegos en oferta.", inline=False)
+    await interaction.response.send_message(embed=embed)
 
 
-@bot.command()
-@commands.check(channel_check)
-async def add_game(ctx, *args):
-    juego = await asyncio.to_thread(scrap, ' '.join(args))
+@bot.tree.command(name="ping")
+@app_commands.check(channel_check)
+async def ping_command(interaction: discord.Interaction):
+    await interaction.response.send_message("Pong!")
+
+
+@bot.tree.command(name="add_game")
+@app_commands.check(channel_check)
+async def add_game(interaction: discord.Interaction, game_name: str):
+    await interaction.response.defer()
+
+    juego = await asyncio.to_thread(scrap, game_name)
     if juego:
         embed = discord.Embed(title="Juegos encontrados",
                               description="Seleccione el número del juego que desea agregar a la lista de seguimiento.", color=discord.Color.green())
         for i, j in enumerate(juego):
             embed.add_field(
                 name=f"{i+1}. {j['juego']}", value=f"Plataforma: {j['plataforma']}\nPrecio: {j['precio']}", inline=False)
-        await ctx.send(embed=embed)
+        await interaction.followup.send(embed=embed)
 
         def check(m):
-            return m.author == ctx.author and m.channel == ctx.channel and m.content.isdigit() and 1 <= int(m.content) <= len(juego)
+            return m.author == interaction.user and m.channel == interaction.channel and m.content.isdigit() and 1 <= int(m.content) <= len(juego)
 
         try:
             msg = await bot.wait_for('message', check=check, timeout=30.0)
@@ -82,44 +98,46 @@ async def add_game(ctx, *args):
             selected_game = juego[selected_index]
             # {'juego': 'dark souls 3 ', 'precio': '23.237 CLP', 'plataforma': 'steamDB', 'fecha': '2024-10-25 18:54:55'}
             # Aquí puedes agregar el juego a la lista de seguimiento
-
-            await ctx.send(f"Juego '{selected_game['juego']}' agregado a la lista de seguimiento.")
+            await interaction.followup.send(f"Juego '{selected_game['juego']}' agregado a la lista de seguimiento.")
         except asyncio.TimeoutError:
-            await ctx.send("No se recibió respuesta a tiempo. Por favor, intente de nuevo.")
+            await interaction.followup.send("No se recibió respuesta a tiempo. Por favor, intente de nuevo.")
     else:
-        await ctx.send("No se encontraron juegos con ese nombre.")
+        await interaction.response.send_message("No se encontraron juegos con ese nombre.")
 
 
-@bot.command()
-@commands.check(channel_check)
-async def show_list(ctx):
-    await ctx.send('Lista de juegos en seguimiento.')
+@bot.tree.command(name="show_list")
+@app_commands.check(channel_check)
+async def show_list(interaction: discord.Interaction):
+    await interaction.response.send_message("Lista de juegos en seguimiento.")
 
 
-@bot.command()
-@commands.check(channel_check)
-async def delete_game(ctx):
-    await ctx.send('Juego eliminado.')
+@bot.tree.command(name="delete_game")
+@app_commands.check(channel_check)
+async def delete_game(interaction: discord.Interaction):
+    await interaction.response.send_message("Juego eliminado.")
 
 
-@bot.command()
-@commands.check(channel_check)
-async def graphic(ctx):
-    await ctx.send('Mostrando gráfico de precios.')
+@bot.tree.command(name="graphic")
+@app_commands.check(channel_check)
+async def graphic(interaction: discord.Interaction):
+    await interaction.response.send_message("Mostrando gráfico de precios.")
+
+# Configuración global para bloquear mensajes privados y otros ajustes si es necesario
 
 
 @bot.check
 async def globally_block_dms(ctx):
     if ctx.guild.id in input_channels:
-        if ctx.command.qualified_name == "help":
-            return True
         return ctx.channel.id == input_channels[ctx.guild.id]
     return True
 
 
-@bot.event
-async def on_command_error(ctx, error):
-    if isinstance(error, commands.errors.CheckFailure):
+@bot.tree.error
+async def on_app_command_error(interaction: discord.Interaction, error: discord.app_commands.AppCommandError):
+    # Ignora el error de CheckFailure cuando el comando se usa en un canal no permitido
+    if isinstance(error, discord.app_commands.CheckFailure):
+        # Opcional: puedes enviar un mensaje al usuario informando el error, o simplemente ignorarlo
         return
     else:
-        raise error
+        # Muestra otros errores en la consola para facilitar la depuración
+        print(f"Error en el comando '{interaction.command}': {error}")
