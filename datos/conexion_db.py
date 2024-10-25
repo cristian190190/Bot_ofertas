@@ -20,6 +20,7 @@ class Conect():
         if self.conexion.is_connected():
             try:
                 cursor = self.conexion.cursor()
+
                 sql ="""
                 SELECT nom_juego, precio, fecha, categoria FROM Lista_de_Seguimiento ls 
                 JOIN Servidor_Discord sd ON ls.id_servidor = sd.id_servidor 
@@ -28,6 +29,7 @@ class Conect():
                 cursor.execute(sql.format(id_servidor))
                 resultados = cursor.fetchall()
                 return resultados
+            
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
 
@@ -35,15 +37,23 @@ class Conect():
         if self.conexion.is_connected():
             try:
                 cursor = self.conexion.cursor()
-                sql = """"
+
+                sql_juego = """"
                 INSERT INTO Juegos (juego, nom_juego, precio, fecha, categoria) 
                 VALUES ({}, {}, {}, {}, {})
                 """
-                cursor.execute(sql.format())
+                cursor.execute(sql_juego.format(juego[0], juego[1], juego[2], juego[3], juego[4]))
+
+                sql_add_lista = """
+                INSERT INTO Lista_de_Seguimiento (id_servidor, id_juego) 
+                VALUES ({},{})
+                """
+                cursor.execute(sql_add_lista.format(id_servidor, juego[1]))
+                
+                print("Juego agregado a la lista de seguimiento con éxito.")
 
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
-
 
 
 '''
@@ -52,7 +62,7 @@ id = 123456789012345678
 lista = conn.obtener_lista(id)
 for i in lista:
     print(i)
-    '''
+
 while True:
     conn = Conect()
     print("--- Menu de prueba --- \n\n",
@@ -71,3 +81,5 @@ while True:
     
     if opcion == 4:
         break
+        
+    '''
