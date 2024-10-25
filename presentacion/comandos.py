@@ -1,6 +1,7 @@
 import discord
 from discord.ext import commands
 import asyncio
+from integracion.Souls.main import scrap
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -58,11 +59,32 @@ async def help(ctx):
 async def ping(ctx):
     await ctx.send('Pong!')
 
-
 @bot.command()
 @commands.check(channel_check)
-async def add_game(ctx):
-    await ctx.send('Juego añadido.')
+async def add_game(ctx, *args):
+    juego = await asyncio.to_thread(scrap, ' '.join(args))
+    if juego:
+        embed = discord.Embed(title="Juegos encontrados", description="Seleccione el número del juego que desea agregar a la lista de seguimiento.", color=discord.Color.green())
+        for i, j in enumerate(juego):
+            embed.add_field(name=f"{i+1}. {j['juego']}", value=f"Plataforma: {j['plataforma']}\nPrecio: {j['precio']}", inline=False)
+        await ctx.send(embed=embed)
+
+        def check(m):
+            return m.author == ctx.author and m.channel == ctx.channel and m.content.isdigit() and 1 <= int(m.content) <= len(juego)
+
+        try:
+            msg = await bot.wait_for('message', check=check, timeout=30.0)
+            selected_index = int(msg.content) - 1
+            selected_game = juego[selected_index]
+            # Aquí puedes agregar el juego a la lista de seguimiento
+            await ctx.send(f"Juego '{selected_game['juego']}' agregado a la lista de seguimiento.")
+        except asyncio.TimeoutError:
+            await ctx.send("No se recibió respuesta a tiempo. Por favor, intente de nuevo.")
+    else:
+        await ctx.send("No se encontraron juegos con ese nombre.")
+        
+    
+
 
 
 @bot.command()
