@@ -22,7 +22,7 @@ class Conect():
                 cursor = self.conexion.cursor()
 
                 sql ="""
-                SELECT nom_juego, precio, fecha, categoria FROM Lista_de_Seguimiento ls 
+                SELECT j.* FROM Lista_de_Seguimiento ls 
                 JOIN Servidor_Discord sd ON ls.id_servidor = sd.id_servidor 
                 JOIN Juegos j ON ls.id_juego = j.id_juego WHERE sd.servidor = {}; 
                 """
@@ -39,10 +39,10 @@ class Conect():
                 cursor = self.conexion.cursor()
 
                 sql_juego = """"
-                INSERT INTO Juegos (juego, nom_juego, precio, fecha, categoria) 
+                INSERT INTO Juegos (juego, nom_juego, precio, fecha) 
                 VALUES ({}, {}, {}, {}, {})
                 """
-                cursor.execute(sql_juego.format(juego[0], juego[1], juego[2], juego[3], juego[4]))
+                cursor.execute(sql_juego.format(juego[0], juego[1], juego[2], juego[3]))
 
                 sql_add_lista = """
                 INSERT INTO Lista_de_Seguimiento (id_servidor, id_juego) 
@@ -62,6 +62,7 @@ id = 123456789012345678
 lista = conn.obtener_lista(id)
 for i in lista:
     print(i)
+        
 
 while True:
     conn = Conect()
@@ -77,9 +78,9 @@ while True:
         id = int(input("Ingrese el id del servidor de discord: "))
         lista = conn.obtener_lista(id)
         for i in lista:
-            print(i[1])
+            print(i)
     
     if opcion == 4:
         break
         
-    '''
+'''
