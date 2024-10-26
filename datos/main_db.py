@@ -1,7 +1,4 @@
 import  conexion_db 
-#id = 123456789012345678
-      
-
 data = conexion_db.Conect()
 
 
