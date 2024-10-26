@@ -35,6 +35,7 @@ class Conect():
 
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
+        self.conexion.close()
 
     def obtener_lista_reciente(self, id_servidor):
         if self.conexion.is_connected():
@@ -58,6 +59,7 @@ class Conect():
 
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
+        self.conexion.close()
 
     def add_juego_lista(self, id_servidor, juego):
         if self.conexion.is_connected():
@@ -92,6 +94,7 @@ class Conect():
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
                 self.conexion.rollback()
+        self.conexion.close()
 
     def delete_juego_lista(self, id_servidor, juego):
         if self.conexion.is_connected():
@@ -108,6 +111,7 @@ class Conect():
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
                 self.conexion.rollback()
+        self.conexion.close()
 
 
 
