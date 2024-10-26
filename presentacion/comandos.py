@@ -190,7 +190,9 @@ async def delete_game(interaction: discord.Interaction):
             selected_game_name = juegos_lista[selected_index][0]
 
             # Llama a la función de la base de datos para eliminar el juego
-            data.delete_juego_lista(interaction.guild.id, [selected_game_name])
+            
+            data.delete_juego_lista(interaction.guild.id, selected_game_name)
+            
 
             await interaction.followup.send(f"El juego '{selected_game_name}' ha sido eliminado de la lista de seguimiento.")
         except asyncio.TimeoutError:
