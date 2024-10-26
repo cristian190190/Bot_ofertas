@@ -33,7 +33,15 @@ while True:
         juego = [nombre, precio, fecha]
         print(juego[0])
         print(juego)
-        data.add_juego_lista(id_servidor, juego)        
+        data.add_juego_lista(id_servidor, juego)
+
+    if opcion ==4:
+        id_servidor = int(input("Ingrese el id del servidor de discord: "))
+        nombre = input("Nombre juego: ")
+        precio = 8000
+        fecha = '2024-08-20'
+        juego = [nombre, precio, fecha]
+        data.delete_juego_lista(id_servidor,juego)
     
     if opcion == 5:
         data.cerrar_conexion()

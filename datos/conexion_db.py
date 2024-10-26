@@ -43,11 +43,13 @@ class Conect():
 
                 sql = """
                 SELECT j.nom_juego, dj.precio, dj.fecha 
-                FROM lista_seguimiento ls
-                JOIN Juegos j ON ls.id_juego = j.id_juego
-                JOIN datos_juego dj ON j.id_juego = dj.id_juego
-                WHERE dj.fecha = (SELECT MAX(dj2.fecha) FROM datos_juego dj2 WHERE dj2.id_juego = j.id_juego)
-                AND ls.id_servidor = {} 
+                FROM lista_seguimiento ls 
+                JOIN Juegos j ON ls.id_juego = j.id_juego 
+                JOIN datos_juego dj ON j.id_juego = dj.id_juego 
+                JOIN ( SELECT id_juego, MAX(id_dato) AS max_id_dato FROM datos_juego GROUP BY id_juego) 
+                ult_dato ON dj.id_juego = ult_dato.id_juego 
+                AND dj.id_dato = ult_dato.max_id_dato 
+                WHERE ls.id_servidor = {} 
                 ORDER BY j.nom_juego;
                 """
                 cursor.execute(sql.format(id_servidor))
@@ -91,6 +93,21 @@ class Conect():
                 print(f"Error al intentar la conexión: {ex}")
                 self.conexion.rollback()
 
+    def delete_juego_lista(self, id_servidor, juego):
+        if self.conexion.is_connected():
+            try:
+                cursor = self.conexion.cursor()
+                query_juego = "SELECT id_juego FROM Juegos WHERE nom_juego = '{}'"
+                cursor.execute(query_juego.format(juego[0]))
+                juego_existente = cursor.fetchone()
+                id_juego = juego_existente[0]
+
+                delete = "DELETE FROM lista_seguimiento WHERE id_servidor = {} AND id_juego = {}"
+                cursor.execute(delete.format(id_servidor,id_juego))
+
+            except Error as ex:
+                print(f"Error al intentar la conexión: {ex}")
+                self.conexion.rollback()
 
 
 
