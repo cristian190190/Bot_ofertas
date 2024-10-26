@@ -1,5 +1,6 @@
 import mysql.connector 
 from mysql.connector import Error
+from datetime import datetime
 
 class Conect():
     def __init__(self):
@@ -15,16 +16,19 @@ class Conect():
             print(f" Error al intentar conexion: {ex}")
         if self.conexion:
             print("Conectando a la base de datos")
+
     
-    def obtener_lista(self,id_servidor):
+    def obtener_lista_completa(self,id_servidor):
         if self.conexion.is_connected():
             try:
                 cursor = self.conexion.cursor()
 
                 sql ="""
-                SELECT j.* FROM Lista_de_Seguimiento ls 
-                JOIN Servidor_Discord sd ON ls.id_servidor = sd.id_servidor 
-                JOIN Juegos j ON ls.id_juego = j.id_juego WHERE sd.servidor = {}; 
+                SELECT j.nom_juego, dj.precio, dj.fecha
+                FROM lista_seguimiento ls
+                JOIN Juegos j ON ls.id_juego = j.id_juego
+                JOIN datos_juego dj ON j.id_juego = dj.id_juego
+                WHERE ls.id_servidor = {}
                 """
                 cursor.execute(sql.format(id_servidor))
                 resultados = cursor.fetchall()
@@ -33,54 +37,62 @@ class Conect():
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
 
-    def add_juego(self,id_servidor,juego):
+    
+    def obtener_lista_reciente(self,id_servidor):
         if self.conexion.is_connected():
             try:
                 cursor = self.conexion.cursor()
 
-                sql_juego = """"
-                INSERT INTO Juegos (juego, nom_juego, precio, fecha) 
-                VALUES ({}, {}, {}, {}, {})
+                sql ="""
+                SELECT j.nom_juego, dj.precio, dj.fecha 
+                FROM lista_seguimiento ls
+                JOIN Juegos j ON ls.id_juego = j.id_juego
+                JOIN datos_juego dj ON j.id_juego = dj.id_juego
+                WHERE dj.fecha = (SELECT MAX(dj2.fecha) FROM datos_juego dj2 WHERE dj2.id_juego = j.id_juego)
+                AND ls.id_servidor = {} 
+                ORDER BY j.nom_juego;
                 """
-                cursor.execute(sql_juego.format(juego[0], juego[1], juego[2], juego[3]))
+                cursor.execute(sql.format(id_servidor))
+                resultados = cursor.fetchall()
+                return resultados
+            
+            except Error as ex:
+                print(f"Error al intentar la conexión: {ex}")
 
-                sql_add_lista = """
-                INSERT INTO Lista_de_Seguimiento (id_servidor, id_juego) 
-                VALUES ({},{})
-                """
-                cursor.execute(sql_add_lista.format(id_servidor, juego[1]))
-                
-                print("Juego agregado a la lista de seguimiento con éxito.")
+
+    def add_juego_lista(self, id_servidor, juego):
+        if self.conexion.is_connected():
+            try:
+                cursor = self.conexion.cursor()
+                cursor.execute("SELECT * FROM Juegos")
+                resultados = cursor.fetchall()
+                if resultados[1] in resultados:
+                    add_datos = "INSERT INTO datos_juego (precio, fecha) VALUES ({}, {})"
+                    cursor.execute(add_datos.format(juego[1],juego[2]))
+                    add_segimineto = "INSERT INTO lista_seguimiento (id_servidor, id_juego) VALUES ({}, {})"
+                    cursor.execute(add_segimineto.format(id_servidor, resultados[0]))
+                else:
+                    add_juego = "INSERT INTO Juegos (nom_juego) VALUES ([{}]);"
+                    cursor.execute(add_juego.format(juego[0]))
+                    select_id = "SELECT id_juego FROM Juegos WHERE nom_juego = {}"
+                    cursor.execute(select_id.format(juego[0]))
+                    id_juego = cursor.fetchall()
+                    add_segimineto = "INSERT INTO lista_seguimiento (id_servidor, id_juego) VALUES ({}, {})"
+                    cursor.execute(add_segimineto.format(id_servidor, id_juego[0]))
+                    add_datos = "INSERT INTO datos_juego (precio, fecha) VALUES ({}, {})"
+                    cursor.execute(add_datos.format(juego[1],juego[2]))
+
+                                   
+
+            
+
 
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
 
 
-'''
-conn = Conect()
-id = 123456789012345678
-lista = conn.obtener_lista(id)
-for i in lista:
-    print(i)
-        
 
-while True:
-    conn = Conect()
-    print("--- Menu de prueba --- \n\n",
-        "Seleccione una opcion \n",
-        "1. listar Juego \n",
-        "2. Agregar juego \n",
-        "3. Quitar juego \n",
-        "4. Salir \n")
-    opcion = int(input('opcion: '))
-
-    if opcion == 1:
-        id = int(input("Ingrese el id del servidor de discord: "))
-        lista = conn.obtener_lista(id)
-        for i in lista:
-            print(i)
-    
-    if opcion == 4:
-        break
-        
-'''
+    def cerrar_conexion(self):
+        if self.conexion.is_connected():
+            self.conexion.close()
+            print("Conexión cerrada.")
