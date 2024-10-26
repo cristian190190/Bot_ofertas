@@ -64,31 +64,36 @@ class Conect():
         if self.conexion.is_connected():
             try:
                 cursor = self.conexion.cursor()
-                cursor.execute("SELECT * FROM Juegos")
-                resultados = cursor.fetchall()
-                if resultados[1] in resultados:
-                    add_datos = "INSERT INTO datos_juego (precio, fecha) VALUES ({}, {})"
-                    cursor.execute(add_datos.format(juego[1],juego[2]))
-                    add_segimineto = "INSERT INTO lista_seguimiento (id_servidor, id_juego) VALUES ({}, {})"
-                    cursor.execute(add_segimineto.format(id_servidor, resultados[0]))
+
+                query_juego = "SELECT id_juego FROM Juegos WHERE nom_juego = '{}'"
+                cursor.execute(query_juego.format(juego[0]))
+                juego_existente = cursor.fetchone()
+
+                if juego_existente:
+                    id_juego = juego_existente[0]
+                    add_datos = "INSERT INTO datos_juego (id_juego, precio, fecha) VALUES ({}, '{}', '{}')"
+                    cursor.execute(add_datos.format(id_juego, juego[1],juego[2]))
+
+                    add_segimineto = "INSERT IGNORE INTO lista_seguimiento (id_servidor, id_juego) VALUES ({},{})"
+                    cursor.execute(add_segimineto.format(id_servidor, id_juego))
                 else:
-                    add_juego = "INSERT INTO Juegos (nom_juego) VALUES ([{}]);"
+                    add_juego = "INSERT INTO Juegos (nom_juego) VALUES ('{}');"
                     cursor.execute(add_juego.format(juego[0]))
-                    select_id = "SELECT id_juego FROM Juegos WHERE nom_juego = {}"
-                    cursor.execute(select_id.format(juego[0]))
-                    id_juego = cursor.fetchall()
-                    add_segimineto = "INSERT INTO lista_seguimiento (id_servidor, id_juego) VALUES ({}, {})"
-                    cursor.execute(add_segimineto.format(id_servidor, id_juego[0]))
-                    add_datos = "INSERT INTO datos_juego (precio, fecha) VALUES ({}, {})"
-                    cursor.execute(add_datos.format(juego[1],juego[2]))
+                    id_juego = cursor.lastrowid
 
-                                   
+                    add_datos = "INSERT INTO datos_juego (id_juego, precio, fecha) VALUES ({}, {},'{}')"
+                    cursor.execute(add_datos.format(id_juego, juego[1], juego[2]))
 
-            
-
-
+                    add_segimiento = "INSERT INTO lista_seguimiento (id_servidor, id_juego) VALUES ({}, {})"
+                    cursor.execute(add_segimiento.format(id_servidor, id_juego))
+                
+                self.conexion.commit()
+                print("Juego y datos añadidos correctamente a la lista de seguimiento.")
+                 
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
+                self.conexion.rollback()
+
 
 
 

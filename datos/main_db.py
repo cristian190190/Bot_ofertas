@@ -31,6 +31,7 @@ while True:
         precio = float(input("Precio: $"))
         fecha = '2024-08-20'
         juego = [nombre, precio, fecha]
+        print(juego[0])
         print(juego)
         data.add_juego_lista(id_servidor, juego)        
     
