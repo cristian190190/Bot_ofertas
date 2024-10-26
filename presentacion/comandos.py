@@ -4,6 +4,7 @@ from discord.ext import commands
 import asyncio
 from datetime import datetime
 from decimal import Decimal
+import re
 from integracion.Souls.main import scrap
 from datos.conexion_db import Conect
 
@@ -101,7 +102,20 @@ async def add_game(interaction: discord.Interaction, game_name: str):
             selected_index = int(msg.content) - 1
             selected_game = juego[selected_index]
             # {'juego': 'dark souls 3 ', 'precio': '23.237 CLP', 'plataforma': 'steamDB', 'fecha': '2024-10-25 18:54:55'}
+            
             # Aquí puedes agregar el juego a la lista de seguimiento
+            precio_str = selected_game['precio']
+            # Extrae solo los dígitos y el punto decimal
+            precio_numerico = int(re.sub(r'[^\d]', '', precio_str))
+
+            # Crear lista para la base de datos con el precio convertido a decimal
+            game_data = [
+                selected_game['juego'],     # Nombre del juego
+                precio_numerico,            # Precio sin símbolo de moneda
+                selected_game['fecha']      # Fecha
+            ]
+            data.add_juego_lista(interaction.guild.id, game_data)
+            
             await interaction.followup.send(f"Juego '{selected_game['juego']}' agregado a la lista de seguimiento.")
         except asyncio.TimeoutError:
             await interaction.followup.send("No se recibió respuesta a tiempo. Por favor, intente de nuevo.")
