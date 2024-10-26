@@ -46,4 +46,23 @@ while True:
     if opcion == 5:
         data.cerrar_conexion()
         break
+ 
         
+def priceCom(juegos):
+    for item in juegos:
+        precios = []
+        nombre_juego = item['juego']
+        precio_raw = item['precio']
+        precio_juego = Decimal(re.sub(r'[^\d]', '', precio_raw)) / Decimal(1000)
+        name = db.getName(nombre_juego)
+        print(name)
+        if name:
+            precios = db.getPrecios(name["id_juego"])
+            print('precios db', precios)
+            if precios:
+                precios = [Decimal(precio) for precio in precios]
+                if len(precios) > 1:
+                    if precio_juego < min(precios):
+                        print('ALARMAAAAAAAAAAAAAAAAAAAAAA') 
+                    elif precio_juego <= (sum(precios) / len(precios)):
+                        print('ALARMAAAAAAAAAAAAAA media')

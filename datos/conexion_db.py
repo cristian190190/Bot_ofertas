@@ -35,6 +35,7 @@ class Conect():
 
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
+        self.conexion.close()
 
     def obtener_lista_reciente(self, id_servidor):
         if self.conexion.is_connected():
@@ -58,6 +59,7 @@ class Conect():
 
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
+        self.conexion.close()
 
     def add_juego_lista(self, id_servidor, juego):
         if self.conexion.is_connected():
@@ -92,6 +94,7 @@ class Conect():
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
                 self.conexion.rollback()
+        self.conexion.close()
 
     def delete_juego_lista(self, id_servidor, juego):
         if self.conexion.is_connected():
@@ -108,6 +111,37 @@ class Conect():
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
                 self.conexion.rollback()
+        self.conexion.close()
+
+
+    def getName(self, nombre_juego):
+        if self.conexion and self.conexion.is_connected():
+            cursor = self.conexion.cursor()
+            consulta = "SELECT id_juego, nom_juego FROM Juegos WHERE nom_juego = %s"
+            cursor.execute(consulta, (nombre_juego,))
+            resultado = cursor.fetchone() 
+            if resultado:
+                return {"id_juego": resultado[0]}
+            else:
+                return None 
+        else:
+            print("Error: No hay conexión a la base de datos.")
+            return None
+        
+
+    def getPrecios(self, id_juego):
+        if self.conexion and self.conexion.is_connected():
+            cursor = self.conexion.cursor()
+            consulta = "SELECT precio FROM datos_juego WHERE id_juego = %s"
+            cursor.execute(consulta, (id_juego,))
+            resultados = cursor.fetchall()
+            if resultados:
+                return [precio[0] for precio in resultados] 
+            else:
+                return None
+        else:
+            print("Error: No hay conexión a la base de datos.")
+            return None
 
 
 
