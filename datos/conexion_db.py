@@ -1,4 +1,4 @@
-import mysql.connector 
+import mysql.connector
 from mysql.connector import Error
 from datetime import datetime
 
@@ -6,7 +6,7 @@ class Conect():
     def __init__(self):
         try:
             self.conexion = mysql.connector.connect(
-                host= 'autorack.proxy.rlwy.net',
+                host='autorack.proxy.rlwy.net',
                 port=44692,
                 user='root',
                 password='HpXFePrkFBCtFounAIlsPEIgEGfRxzRQ',
@@ -17,13 +17,12 @@ class Conect():
         if self.conexion:
             print("Conectando a la base de datos")
 
-    
-    def obtener_lista_completa(self,id_servidor):
+    def obtener_lista_completa(self, id_servidor):
         if self.conexion.is_connected():
             try:
                 cursor = self.conexion.cursor()
 
-                sql ="""
+                sql = """
                 SELECT j.nom_juego, dj.precio, dj.fecha
                 FROM lista_seguimiento ls
                 JOIN Juegos j ON ls.id_juego = j.id_juego
@@ -33,17 +32,16 @@ class Conect():
                 cursor.execute(sql.format(id_servidor))
                 resultados = cursor.fetchall()
                 return resultados
-            
+
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
 
-    
-    def obtener_lista_reciente(self,id_servidor):
+    def obtener_lista_reciente(self, id_servidor):
         if self.conexion.is_connected():
             try:
                 cursor = self.conexion.cursor()
 
-                sql ="""
+                sql = """
                 SELECT j.nom_juego, dj.precio, dj.fecha 
                 FROM lista_seguimiento ls
                 JOIN Juegos j ON ls.id_juego = j.id_juego
@@ -55,10 +53,9 @@ class Conect():
                 cursor.execute(sql.format(id_servidor))
                 resultados = cursor.fetchall()
                 return resultados
-            
+
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
-
 
     def add_juego_lista(self, id_servidor, juego):
         if self.conexion.is_connected():

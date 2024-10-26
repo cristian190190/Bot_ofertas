@@ -2,13 +2,17 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 import asyncio
+from datetime import datetime
+from decimal import Decimal
 from integracion.Souls.main import scrap
+from datos.conexion_db import Conect
 
 intents = discord.Intents.default()
 intents.message_content = True
 
 input_channels = {}
 
+data = Conect()
 
 class BotClient(commands.Bot):
     def __init__(self):
@@ -108,7 +112,36 @@ async def add_game(interaction: discord.Interaction, game_name: str):
 @bot.tree.command(name="show_list")
 @app_commands.check(channel_check)
 async def show_list(interaction: discord.Interaction):
-    await interaction.response.send_message("Lista de juegos en seguimiento.")
+    server_id = interaction.guild.id  # Obtén el ID del servidor
+    # Llama a la función con el ID del servidor
+    resultados = data.obtener_lista_reciente(server_id)
+
+    if resultados:
+        embed = discord.Embed(
+            title="Lista de Juegos en Seguimiento",
+            description="Juegos que estás siguiendo con sus precios y fechas de actualización.",
+            color=discord.Color.blue()
+        )
+        for nombre, precio, fecha in resultados:
+            # Formatear el precio y la fecha
+            precio_str = f"${precio:.2f}" if isinstance(
+                precio, Decimal) else str(precio)
+            fecha_str = fecha.strftime(
+                '%Y-%m-%d') if isinstance(fecha, datetime) else str(fecha)
+
+            embed.add_field(
+                name=nombre,
+                value=f"Precio: {precio_str}\nFecha: {fecha_str}",
+                inline=False
+            )
+    else:
+        embed = discord.Embed(
+            title="Lista Vacía",
+            description="No tienes juegos en seguimiento.",
+            color=discord.Color.red()
+        )
+
+    await interaction.response.send_message(embed=embed)
 
 
 @bot.tree.command(name="delete_game")
