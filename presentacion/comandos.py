@@ -15,6 +15,7 @@ input_channels = {}
 
 data = Conect()
 
+
 class BotClient(commands.Bot):
     def __init__(self):
         super().__init__(command_prefix='/', intents=intents,
@@ -102,7 +103,7 @@ async def add_game(interaction: discord.Interaction, game_name: str):
             selected_index = int(msg.content) - 1
             selected_game = juego[selected_index]
             # {'juego': 'dark souls 3 ', 'precio': '23.237 CLP', 'plataforma': 'steamDB', 'fecha': '2024-10-25 18:54:55'}
-            
+
             # Aquí puedes agregar el juego a la lista de seguimiento
             precio_str = selected_game['precio']
             # Extrae solo los dígitos y el punto decimal
@@ -115,7 +116,7 @@ async def add_game(interaction: discord.Interaction, game_name: str):
                 selected_game['fecha']      # Fecha
             ]
             data.add_juego_lista(interaction.guild.id, game_data)
-            
+
             await interaction.followup.send(f"Juego '{selected_game['juego']}' agregado a la lista de seguimiento.")
         except asyncio.TimeoutError:
             await interaction.followup.send("No se recibió respuesta a tiempo. Por favor, intente de nuevo.")
@@ -161,7 +162,41 @@ async def show_list(interaction: discord.Interaction):
 @bot.tree.command(name="delete_game")
 @app_commands.check(channel_check)
 async def delete_game(interaction: discord.Interaction):
-    await interaction.response.send_message("Juego eliminado.")
+    await interaction.response.defer()
+
+    # Obtiene la lista de juegos en la lista de seguimiento para el servidor
+    juegos_lista = data.obtener_lista_reciente(interaction.guild.id)
+
+    if juegos_lista:
+        # Genera el mensaje de embed con la lista de juegos
+        embed = discord.Embed(title="Lista de juegos en seguimiento",
+                              description="Seleccione el número del juego que desea eliminar de la lista de seguimiento.",
+                              color=discord.Color.red())
+
+        for i, juego in enumerate(juegos_lista):
+            embed.add_field(
+                name=f"{i+1}. {juego[0]}", value=f"Precio: {juego[1]}\nFecha: {juego[2]}", inline=False)
+
+        await interaction.followup.send(embed=embed)
+
+        # Define una función de verificación para el mensaje del usuario
+        def check(m):
+            return m.author == interaction.user and m.channel == interaction.channel and m.content.isdigit() and 1 <= int(m.content) <= len(juegos_lista)
+
+        try:
+            # Espera a que el usuario elija el número del juego
+            msg = await bot.wait_for('message', check=check, timeout=30.0)
+            selected_index = int(msg.content) - 1
+            selected_game_name = juegos_lista[selected_index][0]
+
+            # Llama a la función de la base de datos para eliminar el juego
+            data.delete_juego_lista(interaction.guild.id, [selected_game_name])
+
+            await interaction.followup.send(f"El juego '{selected_game_name}' ha sido eliminado de la lista de seguimiento.")
+        except asyncio.TimeoutError:
+            await interaction.followup.send("No se recibió respuesta a tiempo. Por favor, intente de nuevo.")
+    else:
+        await interaction.followup.send("No hay juegos en la lista de seguimiento.")
 
 
 @bot.tree.command(name="graphic")
