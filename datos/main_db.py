@@ -3,7 +3,7 @@ data = conexion_db.Conect()
 from decimal import Decimal
 import re
 
-
+"""
 while True:
 
     print("\n\n--- Menu de prueba --- \n\n",
@@ -48,7 +48,7 @@ while True:
     if opcion == 5:
         data.cerrar_conexion()
         break
-
+"""
 
 def priceCom(juegos):
     for item in juegos:
