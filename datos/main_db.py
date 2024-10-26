@@ -3,7 +3,7 @@ data = conexion_db.Conect()
 from decimal import Decimal
 import re
 
-"""
+
 while True:
 
     print("\n\n--- Menu de prueba --- \n\n",
@@ -57,14 +57,18 @@ def priceCom(juegos):
         precio_raw = item['precio']
         precio_juego = Decimal(re.sub(r'[^\d]', '', precio_raw)) / Decimal(1000)
         name = data.getName(nombre_juego)
-        print(name)
-        if name:
-            precios = data.getPrecios(name["id_juego"])
-            print('precios db', precios)
-            if precios:
-                precios = [Decimal(precio) for precio in precios]
-                if len(precios) > 1:
-                    if precio_juego < min(precios):
-                        print('ALARMAAAAAAAAAAAAAAAAAAAAAA') 
-                    elif precio_juego <= (sum(precios) / len(precios)):
-                        print('ALARMAAAAAAAAAAAAAA media')
+        if name is not None:
+            if nombre_juego in name[1]:
+                if name:
+                    precios = data.getPrecios(name[0])
+                    print(name)
+                    print('precios db', precios)
+                    if precios:
+                        precios = [Decimal(precio) for precio in precios]
+                        if len(precios) > 1:
+                            if precio_juego < min(precios):
+                                print('ALARMAAAAAAAAAAAAAAAAAAAAAA') 
+                            elif precio_juego <= (sum(precios) / len(precios)):
+                                print('ALARMAAAAAAAAAAAAAA media')
+
+"""

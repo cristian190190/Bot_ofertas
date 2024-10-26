@@ -101,12 +101,13 @@ class Conect():
             try:
                 cursor = self.conexion.cursor()
                 query_juego = "SELECT id_juego FROM Juegos WHERE nom_juego = '{}'"
-                cursor.execute(query_juego.format(juego[0]))
+                cursor.execute(query_juego.format(juego))
                 juego_existente = cursor.fetchone()
                 id_juego = juego_existente[0]
 
                 delete = "DELETE FROM lista_seguimiento WHERE id_servidor = {} AND id_juego = {}"
                 cursor.execute(delete.format(id_servidor,id_juego))
+                self.conexion.commit()
 
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
@@ -121,7 +122,7 @@ class Conect():
             cursor.execute(consulta, (nombre_juego,))
             resultado = cursor.fetchone() 
             if resultado:
-                return {"id_juego": resultado[0]}
+                return resultado
             else:
                 return None 
         else:
