@@ -1,11 +1,11 @@
 import sys
 import os
-import  conexion_db 
-data = conexion_db.Conect()
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
+from datos import conexion_db
 from integracion.Souls.main import scrap
-from main_db import priceCom
+from datos.main_db import priceCom
+
+
+data = conexion_db.Conect()
 """
 juego = scrap('dark souls 3')
 priceCom(juego)

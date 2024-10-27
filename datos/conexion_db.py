@@ -58,7 +58,6 @@ class Conect():
                 """
                 cursor.execute(sql, (id_servidor,))
                 resultados = cursor.fetchall()
-                print(resultados)
                 return resultados
 
             except Error as ex:

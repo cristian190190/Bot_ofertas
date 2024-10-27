@@ -1,12 +1,14 @@
 import discord
 from discord import app_commands
-from discord.ext import commands
+from discord.ext import commands, tasks
+from datetime import datetime, timedelta
 import asyncio
 from datetime import datetime
 from decimal import Decimal
 import re
 from integracion.Souls.main import scrap
 from datos.conexion_db import Conect
+from datos.integration import verificar_oferta
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -225,3 +227,51 @@ async def on_app_command_error(interaction: discord.Interaction, error: discord.
     else:
         # Muestra otros errores en la consola para facilitar la depuración
         print(f"Error en el comando '{interaction.command}': {error}")
+
+
+async def notificacion_oferta(guild):
+    # Busca el canal "canalofertas" en el servidor
+    canal = discord.utils.get(guild.text_channels, name="canalofertas")
+    print(f"Escaneando ofertas para {guild.name}...")
+
+    # Si encuentra el canal, procede
+    if canal:
+        # Llama a la función verificar_oferta pasando el ID del servidor
+        ofertas = await asyncio.to_thread(verificar_oferta, guild.id)
+
+        # Si hay ofertas disponibles
+        if ofertas:
+            embed = discord.Embed(
+                title="Juegos en Oferta 🎮",
+                description="Estas son las ofertas disponibles:",
+                color=discord.Color.blue()
+            )
+            for nombre, precio, fecha in ofertas:
+                embed.add_field(
+                    name=nombre,
+                    value=f"Precio: {precio} | Fecha: {fecha}",
+                    inline=False
+                )
+            await canal.send(embed=embed)
+
+        # Si no hay ofertas
+        else:
+            embed = discord.Embed(
+                title="Juegos en Oferta 🎮",
+                description="No hay ofertas disponibles en este momento.",
+                color=discord.Color.red()
+            )
+            await canal.send(embed=embed)
+    print("Notificación de ofertas completada.\n")
+
+async def notificar_ofertas_para_servidores():
+    # Itera en los servidores donde el bot está presente de forma secuencial
+    for guild in bot.guilds:
+        await notificacion_oferta(guild)
+        # Espera de 5 segundos antes de pasar al siguiente servidor
+        await asyncio.sleep(5)
+
+
+@tasks.loop(seconds=604800)  # Una vez a la semana (7 días)
+async def tarea_programada():
+    await notificar_ofertas_para_servidores()
