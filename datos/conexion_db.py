@@ -18,6 +18,7 @@ class Conect():
             print("Conectando a la base de datos")
 
     def obtener_lista_completa(self, id_servidor):
+        self.conexion.reconnect()
         if self.conexion.is_connected():
             try:
                 cursor = self.conexion.cursor()
@@ -35,11 +36,12 @@ class Conect():
 
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
-        self.conexion.close()
+        self.conexion.disconnect()
+
 
     def obtener_lista_reciente(self, id_servidor):
-        if not self.conexion.is_connected():
-            self.conexion.reconnect()
+        self.conexion.reconnect()
+        if self.conexion.is_connected():
             try:
                 cursor = self.conexion.cursor()
 
@@ -61,11 +63,12 @@ class Conect():
 
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
-        self.conexion.close()
+        self.conexion.disconnect()
+
 
     def add_juego_lista(self, id_servidor, juego):
-        if not self.conexion.is_connected():
-            self.conexion.reconnect()
+        self.conexion.reconnect()
+        if self.conexion.is_connected():
             try:
                 cursor = self.conexion.cursor()
 
@@ -97,11 +100,12 @@ class Conect():
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
                 self.conexion.rollback()
-        self.conexion.close()
+        self.conexion.disconnect()
+
 
     def delete_juego_lista(self, id_servidor, juego):
-        if not self.conexion.is_connected():
-            self.conexion.reconnect()
+        self.conexion.reconnect()
+        if self.conexion.is_connected():
             try:
                 cursor = self.conexion.cursor()
                 query_juego = "SELECT id_juego FROM Juegos WHERE nom_juego = '{}'"
@@ -116,7 +120,8 @@ class Conect():
             except Error as ex:
                 print(f"Error al intentar la conexión: {ex}")
                 self.conexion.rollback()
-        self.conexion.close()
+        self.conexion.disconnect()
+
 
 
     def getName(self, nombre_juego):
@@ -150,7 +155,3 @@ class Conect():
 
 
 
-    def cerrar_conexion(self):
-        if self.conexion.is_connected():
-            self.conexion.close()
-            print("Conexión cerrada.")
