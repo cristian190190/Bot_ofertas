@@ -38,7 +38,8 @@ class Conect():
         self.conexion.close()
 
     def obtener_lista_reciente(self, id_servidor):
-        if self.conexion.is_connected():
+        if not self.conexion.is_connected():
+            self.conexion.reconnect()
             try:
                 cursor = self.conexion.cursor()
 
@@ -50,11 +51,12 @@ class Conect():
                 JOIN ( SELECT id_juego, MAX(id_dato) AS max_id_dato FROM datos_juego GROUP BY id_juego) 
                 ult_dato ON dj.id_juego = ult_dato.id_juego 
                 AND dj.id_dato = ult_dato.max_id_dato 
-                WHERE ls.id_servidor = {} 
+                WHERE ls.id_servidor = %s 
                 ORDER BY j.nom_juego;
                 """
-                cursor.execute(sql.format(id_servidor))
+                cursor.execute(sql, (id_servidor,))
                 resultados = cursor.fetchall()
+                print(resultados)
                 return resultados
 
             except Error as ex:
@@ -62,7 +64,8 @@ class Conect():
         self.conexion.close()
 
     def add_juego_lista(self, id_servidor, juego):
-        if self.conexion.is_connected():
+        if not self.conexion.is_connected():
+            self.conexion.reconnect()
             try:
                 cursor = self.conexion.cursor()
 
@@ -97,7 +100,8 @@ class Conect():
         self.conexion.close()
 
     def delete_juego_lista(self, id_servidor, juego):
-        if self.conexion.is_connected():
+        if not self.conexion.is_connected():
+            self.conexion.reconnect()
             try:
                 cursor = self.conexion.cursor()
                 query_juego = "SELECT id_juego FROM Juegos WHERE nom_juego = '{}'"

@@ -127,9 +127,9 @@ async def add_game(interaction: discord.Interaction, game_name: str):
 @bot.tree.command(name="show_list")
 @app_commands.check(channel_check)
 async def show_list(interaction: discord.Interaction):
-    server_id = interaction.guild.id  # Obtén el ID del servidor
     # Llama a la función con el ID del servidor
-    resultados = data.obtener_lista_reciente(server_id)
+    resultados = data.obtener_lista_reciente(interaction.guild.id)
+    print(resultados)
 
     if resultados:
         embed = discord.Embed(
