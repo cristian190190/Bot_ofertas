@@ -71,33 +71,33 @@ def priceCom(juegos, id_servidor):
 
                         if len(precios) > 1:
                             if precio_juego < min(precios):
-                                """
+
                                 print('ALARMAAAAAAAAAAAAAAAAAAAAAA')
                                 print(f"nombre: {name[1]}")
                                 print(f"base de datos: {precios}")
                                 print(f"precio scrping: {precio_juego}")
-                                """
+
                                 array_item=(nombre_juego, precio_juego, item['fecha'])
                                 return array_item
                             
                             elif precio_juego < (sum(precios) / len(precios)):
-                                """
+
                                 print('ALARMAAAAAAAAAAAAAA media')
                                 print(f"nombre: {name[1]}")
                                 print(f"base de datos: {precios}")
                                 print(f"precio scrping: {precio_juego}")
-                                """
+
                                 array_item=(nombre_juego, precio_juego, item['fecha'])
                                 return array_item
                         
                         elif len(precios) == 1:
                             if precio_juego < precios[0]:
-                                """
+
                                 print('ALARMAAAAAAAAAAAAAAAAAAAAAA   unico')
                                 print(f"nombre: {name[1]}")
                                 print(f"base de datos: {precios}")
                                 print(f"precio scrping: {precio_juego}")
-                                """
+
                                 array_item=(nombre_juego, precio_juego, item['fecha'])
                                 return array_item
                         

@@ -24,6 +24,7 @@ def verificar_oferta(id_servidor):
     return ofertas
 
 
-
+""""
 lol = verificar_oferta(serdivor)
 print(f"retorno final: {lol}")
+"""
