@@ -3,17 +3,16 @@ import os
 from datos import conexion_db
 from integracion.Souls.main import scrap
 from datos.main_db import priceCom
+import matplotlib.pyplot as plt
+from decimal import Decimal
 
 
 data = conexion_db.Conect()
-"""
-juego = scrap('dark souls 3')
-priceCom(juego)
-"""
-serdivor = 1296600250303123559
-ofertas = []
+
+#serdivor = 1296600250303123559
 
 def verificar_oferta(id_servidor):
+    ofertas = []
     juegos = data.obtener_lista_reciente(id_servidor)
     for juego in juegos:
         lista = scrap(juego[0])
@@ -24,7 +23,25 @@ def verificar_oferta(id_servidor):
     return ofertas
 
 
-""""
-lol = verificar_oferta(serdivor)
-print(f"retorno final: {lol}")
-"""
+def makeGraphic(ide, data):
+    data.sort(key=lambda x: x[1])
+    precios = [Decimal(precio) for precio,  in data]
+    fechas = [fecha for fecha in data]
+    nameTitle = data.getOnlyName(ide)
+    plt.figure(figsize=(10, 6))
+    plt.plot(fechas, precios, marker='o', linestyle='-', color='b')
+    plt.xlabel('Fecha')
+    plt.ylabel('Precio (CLP)')
+    plt.title(f'Evolución del precio de {nameTitle}')
+    plt.xticks(rotation=45)
+    plt.grid(True)
+    plt.tight_layout() 
+    plt.savefig("price_evolution.png")
+    plt.close()
+
+def generar_grafico(nombre_juego):
+ id_juego = data.getName(nombre_juego)
+
+ data = data.getPreciosAndDates(id_juego[0])
+ makeGraphic(nombre_juego,data)
+

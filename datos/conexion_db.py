@@ -121,8 +121,6 @@ class Conect():
                 self.conexion.rollback()
         
 
-
-
     def getName(self, nombre_juego):
         if self.conexion and self.conexion.is_connected():
             cursor = self.conexion.cursor()
@@ -153,4 +151,25 @@ class Conect():
             return None
 
 
+    def getOnlyName(self, id):
+        if self.conexion and self.conexion.is_connected():
+            cursor = self.conexion.cursor()
+            consulta = "SELECT nom_juego FROM Juegos WHERE id_juego = %s"
+            cursor.execute(consulta, (id,))
+            resultado = cursor.fetchone() 
+            if resultado:
+                return resultado
 
+    def getPreciosAndDates(self, id_juego):
+            if self.conexion and self.conexion.is_connected():
+                cursor = self.conexion.cursor()
+                consulta = "SELECT precio,fecha FROM datos_juego WHERE id_juego = %s"
+                cursor.execute(consulta, (id_juego,))
+                resultados = cursor.fetchall()
+                if resultados:
+                    return [(precio, fecha) for precio, fecha in resultados]
+                else:
+                    return None
+            else:
+                print("Error: No hay conexión a la base de datos.")
+                return None
