@@ -8,7 +8,7 @@ from decimal import Decimal
 import re
 from integracion.Souls.main import scrap
 from datos.conexion_db import Conect
-from datos.integration import verificar_oferta
+from datos.integration import verificar_oferta, generar_grafico
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -205,8 +205,53 @@ async def delete_game(interaction: discord.Interaction):
 
 @bot.tree.command(name="graphic")
 @app_commands.check(channel_check)
-async def graphic(interaction: discord.Interaction):
-    await interaction.response.send_message("Mostrando gráfico de precios.")
+async def graphic_command(interaction: discord.Interaction):
+    # Obtiene la lista de juegos del servidor desde la base de datos
+    juegos = data.obtener_lista_reciente(interaction.guild.id)
+
+    if juegos:
+        # Crear embed con la lista de juegos y su índice
+        embed = discord.Embed(
+            title="Lista de Juegos en Seguimiento",
+            description="Selecciona el número del juego para generar el gráfico.",
+            color=discord.Color.blue()
+        )
+        for idx, (nombre, precio, fecha) in enumerate(juegos, start=1):
+            precio_str = f"${precio:.2f}" if isinstance(
+                precio, Decimal) else str(precio)
+            fecha_str = fecha.strftime(
+                '%Y-%m-%d') if isinstance(fecha, datetime) else str(fecha)
+            embed.add_field(
+                name=f"{idx}. {nombre}",
+                value=f"Precio: {precio_str} | Fecha: {fecha_str}",
+                inline=False
+            )
+        await interaction.response.send_message(embed=embed)
+
+        # Esperar la respuesta del usuario para seleccionar un juego
+        try:
+            response = await bot.wait_for(
+                "message",
+                check=lambda m: m.author == interaction.user and m.content.isdigit(),
+                timeout=60
+            )
+            selected_index = int(response.content) - 1
+
+            if 0 <= selected_index < len(juegos):
+                selected_game = juegos[selected_index][0]
+                await generar_grafico(selected_game)
+            else:
+                await interaction.followup.send("Número inválido, intenta de nuevo.")
+        except asyncio.TimeoutError:
+            await interaction.followup.send("No respondiste a tiempo.")
+    else:
+        await interaction.response.send_message(
+            embed=discord.Embed(
+                title="Lista Vacía",
+                description="No tienes juegos en seguimiento.",
+                color=discord.Color.red()
+            )
+        )
 
 # Configuración global para bloquear mensajes privados y otros ajustes si es necesario
 
