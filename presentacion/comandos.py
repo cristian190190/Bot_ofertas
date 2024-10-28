@@ -1,5 +1,5 @@
 import discord
-from discord import app_commands
+from discord import app_commands, File
 from discord.ext import commands, tasks
 from datetime import datetime, timedelta
 import asyncio
@@ -226,6 +226,8 @@ async def graphic_command(interaction: discord.Interaction):
                 value=f"Precio: {precio_str} | Fecha: {fecha_str}",
                 inline=False
             )
+
+        # Enviar el mensaje de selección de juego
         await interaction.response.send_message(embed=embed)
 
         # Esperar la respuesta del usuario para seleccionar un juego
@@ -238,8 +240,32 @@ async def graphic_command(interaction: discord.Interaction):
             selected_index = int(response.content) - 1
 
             if 0 <= selected_index < len(juegos):
-                selected_game = juegos[selected_index][0]
-                await generar_grafico(selected_game)
+                # Obtener el juego seleccionado
+                selected_game = juegos[selected_index]
+                nombre_juego, precio, fecha = selected_game
+
+                # Generar gráfico
+                generar_grafico(nombre_juego)
+
+                # Crear embed con detalles del juego y adjuntar la imagen
+                embed_result = discord.Embed(
+                    title=f"Detalles de {nombre_juego}",
+                    color=discord.Color.green()
+                )
+                embed_result.add_field(
+                    name="Nombre", value=nombre_juego, inline=False)
+                embed_result.add_field(
+                    name="Precio", value=f"${precio:.2f}", inline=False)
+                embed_result.add_field(
+                    name="Fecha de Actualización", value=fecha.strftime('%Y-%m-%d'), inline=False)
+
+                # Adjuntar la imagen generada
+                file = File("price_evolution.png",
+                            filename="price_evolution.png")
+                embed_result.set_image(url="attachment://price_evolution.png")
+
+                # Enviar el embed con la imagen adjunta
+                await interaction.followup.send(embed=embed_result, file=file)
             else:
                 await interaction.followup.send("Número inválido, intenta de nuevo.")
         except asyncio.TimeoutError:
