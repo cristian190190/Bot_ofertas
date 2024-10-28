@@ -40,7 +40,7 @@ def makeGraphic(nombre, data):
     plt.close()
 
 def generar_grafico(nombre_juego):
-    id_juego = data.getName(nombre_juego + " ")
+    id_juego = data.getName(nombre_juego)
     print(id_juego)
 
     datos = data.getPreciosAndDates(id_juego[0])
