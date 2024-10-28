@@ -23,11 +23,11 @@ def verificar_oferta(id_servidor):
     return ofertas
 
 
-def makeGraphic(ide, data):
+def makeGraphic(nombre, data):
     data.sort(key=lambda x: x[1])
-    precios = [Decimal(precio) for precio,  in data]
-    fechas = [fecha for fecha in data]
-    nameTitle = data.getOnlyName(ide)
+    precios = [precio for precio, fecha in data] 
+    fechas = [fecha for precio, fecha in data] 
+    nameTitle = nombre
     plt.figure(figsize=(10, 6))
     plt.plot(fechas, precios, marker='o', linestyle='-', color='b')
     plt.xlabel('Fecha')
@@ -40,9 +40,10 @@ def makeGraphic(ide, data):
     plt.close()
 
 def generar_grafico(nombre_juego):
-    id_juego = data.getName(nombre_juego)
+    id_juego = data.getName(nombre_juego + " ")
     print(id_juego)
 
     datos = data.getPreciosAndDates(id_juego[0])
-    makeGraphic(nombre_juego,datos)
+    print(datos)
+    makeGraphic(id_juego[1],datos)
 

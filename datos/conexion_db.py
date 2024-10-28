@@ -151,11 +151,11 @@ class Conect():
             return None
 
 
-    def getOnlyName(self, id):
+    def getOnlyName(self,ide):
         if self.conexion and self.conexion.is_connected():
             cursor = self.conexion.cursor()
-            consulta = "SELECT nom_juego FROM Juegos WHERE id_juego = %s"
-            cursor.execute(consulta, (id,))
+            consulta = "SELECT nom_juego FROM Juegos WHERE id_juego = {}"
+            cursor.execute(consulta,format(ide))
             resultado = cursor.fetchone() 
             if resultado:
                 return resultado
