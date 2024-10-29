@@ -72,8 +72,6 @@ async def help_command(interaction: discord.Interaction):
         name="show_list", value="Muestra la lista de juegos en seguimiento.", inline=False)
     embed.add_field(
         name="graphic", value="Genera un gráfico con el precio histórico de un juego.", inline=False)
-    embed.add_field(
-        name="notifi", value="Configura las notificaciones de juegos en oferta.", inline=False)
     await interaction.response.send_message(embed=embed)
 
 
