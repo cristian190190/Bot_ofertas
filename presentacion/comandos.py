@@ -57,6 +57,8 @@ async def on_guild_join(guild):
             await channel.send(embed=embed)
             break
 
+# help 
+
 
 @bot.tree.command(name="help")
 @app_commands.check(channel_check)
@@ -74,20 +76,16 @@ async def help_command(interaction: discord.Interaction):
         name="graphic", value="Genera un gráfico con el precio histórico de un juego.", inline=False)
     await interaction.response.send_message(embed=embed)
 
-
-@bot.tree.command(name="ping")
-@app_commands.check(channel_check)
-async def ping_command(interaction: discord.Interaction):
-    await interaction.response.send_message("Pong!")
-
-
+#add_game
 @bot.tree.command(name="add_game")
 @app_commands.check(channel_check)
 async def add_game(interaction: discord.Interaction, game_name: str):
     await interaction.response.defer()
 
     juego = await asyncio.to_thread(scrap, game_name)
-    if juego:
+    
+    if len(juego) > 0:
+        
         embed = discord.Embed(title="Juegos encontrados",
                               description="Seleccione el número del juego que desea agregar a la lista de seguimiento.", color=discord.Color.green())
         for i, j in enumerate(juego):
@@ -121,9 +119,9 @@ async def add_game(interaction: discord.Interaction, game_name: str):
         except asyncio.TimeoutError:
             await interaction.followup.send("No se recibió respuesta a tiempo. Por favor, intente de nuevo.")
     else:
-        await interaction.response.send_message("No se encontraron juegos con ese nombre.")
+        await interaction.followup.send("No se encontraron juegos con ese nombre.")
 
-
+#list
 @bot.tree.command(name="show_list")
 @app_commands.check(channel_check)
 async def show_list(interaction: discord.Interaction):
@@ -158,7 +156,7 @@ async def show_list(interaction: discord.Interaction):
 
     await interaction.response.send_message(embed=embed)
 
-
+#delete_game
 @bot.tree.command(name="delete_game")
 @app_commands.check(channel_check)
 async def delete_game(interaction: discord.Interaction):
@@ -190,9 +188,8 @@ async def delete_game(interaction: discord.Interaction):
             selected_game_name = juegos_lista[selected_index][0]
 
             # Llama a la función de la base de datos para eliminar el juego
-            
+
             data.delete_juego_lista(interaction.guild.id, selected_game_name)
-            
 
             await interaction.followup.send(f"El juego '{selected_game_name}' ha sido eliminado de la lista de seguimiento.")
         except asyncio.TimeoutError:
@@ -200,7 +197,7 @@ async def delete_game(interaction: discord.Interaction):
     else:
         await interaction.followup.send("No hay juegos en la lista de seguimiento.")
 
-
+#graphic
 @bot.tree.command(name="graphic")
 @app_commands.check(channel_check)
 async def graphic_command(interaction: discord.Interaction):
@@ -332,6 +329,7 @@ async def notificacion_oferta(guild):
             )
             await canal.send(embed=embed)
     print("Notificación de ofertas completada.\n")
+
 
 async def notificar_ofertas_para_servidores():
     # Itera en los servidores donde el bot está presente de forma secuencial
