@@ -25,19 +25,23 @@ def verificar_oferta(id_servidor):
 
 def makeGraphic(nombre, data):
     data.sort(key=lambda x: x[1])
-    precios = [precio for precio, fecha in data] 
-    fechas = [fecha for precio, fecha in data] 
+    precios = [precio for precio, fecha in data]
+    fechas = [fecha for precio, fecha in data]
     nameTitle = nombre
-    plt.figure(figsize=(10, 6))
-    plt.plot(fechas, precios, marker='o', linestyle='-', color='b')
-    plt.xlabel('Fecha')
-    plt.ylabel('Precio (CLP)')
-    plt.title(f'Evolución del precio de {nameTitle}')
-    plt.xticks(rotation=45)
-    plt.grid(True)
-    plt.tight_layout() 
-    plt.savefig("price_evolution.png")
-    plt.close()
+    if len(precios)<2:
+        return False
+    else:
+        plt.figure(figsize=(10, 6))
+        plt.plot(fechas, precios, marker='o', linestyle='-', color='b')
+        plt.xlabel('Fecha')
+        plt.ylabel('Precio (CLP)')
+        plt.title(f'Evolución del precio de {nameTitle}')
+        plt.xticks(rotation=45)
+        plt.grid(True)
+        plt.tight_layout() 
+        plt.savefig("price_evolution.png")
+        plt.close()
+        return True
 
 def generar_grafico(nombre_juego):
     id_juego = data.getName(nombre_juego)
