@@ -240,7 +240,12 @@ async def graphic_command(interaction: discord.Interaction):
                 nombre_juego, precio, fecha = selected_game
 
                 # Generar gráfico
-                generar_grafico(nombre_juego)
+                grafico_generado = generar_grafico(nombre_juego)
+                print(grafico_generado)
+                if not grafico_generado:
+                    await interaction.followup.send("No hay suficientes datos para generar el gráfico.")
+                    return
+
 
                 # Crear embed con detalles del juego y adjuntar la imagen
                 embed_result = discord.Embed(

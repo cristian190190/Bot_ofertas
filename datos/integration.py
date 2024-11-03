@@ -46,5 +46,6 @@ def makeGraphic(nombre, data):
 def generar_grafico(nombre_juego):
     id_juego = data.getName(nombre_juego)
     datos = data.getPreciosAndDates(id_juego[0])
-    makeGraphic(id_juego[1],datos)
+    siono = makeGraphic(id_juego[1],datos)
+    return siono
 
