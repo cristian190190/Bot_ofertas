@@ -11,15 +11,16 @@ data = conexion_db.Conect()
 
 #serdivor = 1296600250303123559
 
+
 def verificar_oferta(id_servidor):
     ofertas = []
     juegos = data.obtener_lista_reciente(id_servidor)
     for juego in juegos:
         lista = scrap(juego[0])
-        datos = priceCom(lista, id_servidor)
+        datos = priceCom(lista, id_servidor, juego[0])
         if datos != None:
             ofertas.append(datos)
-    
+
     return ofertas
 
 
