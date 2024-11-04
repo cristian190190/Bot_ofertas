@@ -9,7 +9,7 @@ async def on_ready():
     print(f'Bot conectado como {bot.user}')
     # Sincroniza comandos slash con Discord al iniciar
     
-    #tarea_programada.start()
+    tarea_programada.start()
     
     print("Tarea de notificación de ofertas iniciada.")
     await bot.tree.sync()

@@ -90,7 +90,7 @@ async def add_game(interaction: discord.Interaction, game_name: str):
                               description="Seleccione el número del juego que desea agregar a la lista de seguimiento.", color=discord.Color.green())
         for i, j in enumerate(juego):
             embed.add_field(
-                name=f"{i+1}. {j['juego']}", value=f"Plataforma: {j['plataforma']}\nPrecio: {j['precio']}", inline=False)
+                name=f"{i+1}. {j['juego']}", value=f"Plataforma: {j['plataforma']}\nPrecio: {j['precio']}\nPlataforma: Eneba", inline=False)
         await interaction.followup.send(embed=embed)
 
         def check(m):
@@ -144,7 +144,7 @@ async def show_list(interaction: discord.Interaction):
 
             embed.add_field(
                 name=nombre,
-                value=f"Precio: {precio_str}\nFecha: {fecha_str}",
+                value=f"Precio: {precio_str}\nFecha: {fecha_str}\nPlataforma: Eneba",
                 inline=False
             )
     else:
@@ -173,7 +173,7 @@ async def delete_game(interaction: discord.Interaction):
 
         for i, juego in enumerate(juegos_lista):
             embed.add_field(
-                name=f"{i+1}. {juego[0]}", value=f"Precio: {juego[1]}\nFecha: {juego[2]}", inline=False)
+                name=f"{i+1}. {juego[0]}", value=f"Precio: {juego[1]}\nFecha: {juego[2]}\nPlataforma: Eneba", inline=False)
 
         await interaction.followup.send(embed=embed)
 
@@ -218,7 +218,7 @@ async def graphic_command(interaction: discord.Interaction):
                 '%Y-%m-%d') if isinstance(fecha, datetime) else str(fecha)
             embed.add_field(
                 name=f"{idx}. {nombre}",
-                value=f"Precio: {precio_str} | Fecha: {fecha_str}",
+                value=f"Precio: {precio_str} | Fecha: {fecha_str}\nPlataforma: Eneba",
                 inline=False
             )
 
@@ -320,7 +320,7 @@ async def notificacion_oferta(guild):
             for nombre, precio, fecha in ofertas:
                 embed.add_field(
                     name=nombre,
-                    value=f"Precio: {precio} | Fecha: {fecha}",
+                    value=f"Precio: {precio} | Fecha: {fecha} | Plataforma: Eneba",
                     inline=False
                 )
             await canal.send(embed=embed)
@@ -344,6 +344,6 @@ async def notificar_ofertas_para_servidores():
         await asyncio.sleep(5)
 
 
-@tasks.loop(seconds=604800)  # Una vez a la semana (7 días)
+@tasks.loop(seconds=600)  # Una vez a la semana (7 días 604800)
 async def tarea_programada():
     await notificar_ofertas_para_servidores()
