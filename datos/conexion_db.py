@@ -6,11 +6,11 @@ class Conect():
     def __init__(self):
         try:
             self.conexion = mysql.connector.connect(
-                host='autorack.proxy.rlwy.net',
-                port=44692,
-                user='root',
-                password='HpXFePrkFBCtFounAIlsPEIgEGfRxzRQ',
-                db='railway'
+                host='',
+                port=,
+                user='',
+                password='',
+                db=''
             )
         except Error as ex:
             print(f" Error al intentar conexion: {ex}")
